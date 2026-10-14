@@ -107,6 +107,13 @@ message MultiTerminalLoginCheckReq {
 }
 message MultiTerminalLoginCheckResp {}
 
+message GetOnlineUserCountReq {}
+
+message GetOnlineUserCountResp {
+  int64 onlineUserNum = 1;     // unique online users on this node
+  int64 onlineUserConnNum = 2; // total online connections on this node
+}
+
 service msgGateway {
   rpc OnlinePushMsg(OnlinePushMsgReq) returns (OnlinePushMsgResp);
   rpc GetUsersOnlineStatus(GetUsersOnlineStatusReq) returns (GetUsersOnlineStatusResp);
@@ -114,4 +121,5 @@ service msgGateway {
   rpc SuperGroupOnlineBatchPushOneMsg(OnlineBatchPushOneMsgReq) returns (OnlineBatchPushOneMsgResp);
   rpc KickUserOffline(KickUserOfflineReq) returns (KickUserOfflineResp);
   rpc MultiTerminalLoginCheck(MultiTerminalLoginCheckReq) returns (MultiTerminalLoginCheckResp);
+  rpc GetOnlineUserCount(GetOnlineUserCountReq) returns (GetOnlineUserCountResp);
 }

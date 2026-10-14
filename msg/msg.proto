@@ -241,6 +241,40 @@ message GetActiveGroupResp {
   repeated ActiveGroup groups = 4;
 }
 
+// ---- Daily conversation activity stats (Redis-backed) ----
+message GetDailyConversationStatsReq {
+  string date = 1;                     // "yyyymmdd", empty = today
+  repeated string userIDs = 2;         // optional: specific users to get per-user details
+}
+
+message UserConversationStats {
+  string userID = 1;
+  int64 conversationCount = 2;         // number of active private chats for this user that day
+  repeated string conversationIDs = 3;  // optional: the actual conv IDs
+}
+
+message GetDailyConversationStatsResp {
+  int64 globalConversationCount = 1;    // HLL estimate of total distinct active convs platform-wide
+  int64 activeUserCount = 2;            // HLL estimate of distinct users who sent private messages
+  double avgConversationPerUser = 3;    // globalConversationCount / activeUserCount
+  repeated UserConversationStats userStats = 4;
+}
+
+// ---- Daily online duration (Redis-backed, written on MsgGateway offline) ----
+message GetDailyOnlineDurationReq {
+  string date = 1;                      // "yyyymmdd", empty = today
+  repeated string userIDs = 2;          // optional: specific users
+}
+
+message UserOnlineDuration {
+  string userID = 1;
+  double onlineDurationSeconds = 2;     // total online seconds accumulated that day
+}
+
+message GetDailyOnlineDurationResp {
+  repeated UserOnlineDuration userDurations = 1;
+}
+
 message SearchMessageReq {
   string sendID = 1; //发送者ID
   string recvID = 2; //接收者ID
@@ -466,4 +500,10 @@ service msg {
   rpc SetUserConversationMinSeq(SetUserConversationMinSeqReq) returns (SetUserConversationMinSeqResp);
   rpc GetLastMessageSeqByTime(GetLastMessageSeqByTimeReq) returns (GetLastMessageSeqByTimeResp);
   rpc GetLastMessage(GetLastMessageReq) returns (GetLastMessageResp);
+
+  // ---- Daily conversation activity stats (Redis-backed, near real-time) ----
+  rpc GetDailyConversationStats(GetDailyConversationStatsReq) returns (GetDailyConversationStatsResp);
+
+  // ---- Daily online duration per user (Redis-backed) ----
+  rpc GetDailyOnlineDuration(GetDailyOnlineDurationReq) returns (GetDailyOnlineDurationResp);
 }
