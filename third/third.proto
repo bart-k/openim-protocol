@@ -189,6 +189,13 @@ enum IMSessionType {
   IMSessionTypeGroup  = 2; // 群聊
 }
 
+enum AssetRefContentStatus {
+  AssetRefContentStatusUnknown = 0;
+  AssetRefContentStatusNormal  = 1; // 正常可见
+  AssetRefContentStatusUnbound = 2; // 业务解绑（保留期内，等待 GC）
+  AssetRefContentStatusBlocked = 3; // 违规封禁
+}
+
 
 message BindTargetReq {
   repeated string mediaIds = 1;
@@ -253,12 +260,32 @@ message GetMediaURLResp {
 }
 
 
-message ListExpiredMediaReq{
-  int64 expireTime = 1;
-  TargetType targetType = 2;
+// 标记过期资源（cron 调用，内部固化 GC 规则，无需参数）
+message MarkExpiredMediaReq {}
+message MarkExpiredMediaResp {
+  int64 unbindCount = 1; // 标记为 Unbound 的数量
+  int64 deleteCount = 2; // 标记为 Deleted 的数量
 }
-message ListExpiredMediaResp {
+
+// 更新业务状态（审核封禁/解封）
+message UpdateContentStatusReq {
   repeated string mediaIds = 1;
+  AssetRefContentStatus contentStatus = 2; // 仅允许 Normal / Blocked
+}
+message UpdateContentStatusResp {}
+
+// 查询资源绑定信息（仅返回正常可见的）
+message AssetRefInfo {
+  string mediaId = 1;
+  string targetId = 2;
+  TargetType targetType = 3;
+  IMSessionType sessionType = 4;
+}
+message GetAssetRefInfoReq {
+  repeated string mediaIds = 1;
+}
+message GetAssetRefInfoResp {
+  repeated AssetRefInfo infos = 1;
 }
 
 //logs
@@ -321,7 +348,9 @@ service third {
   rpc UnbindTarget(UnbindTargetReq) returns (UnbindTargetResp);
   rpc GCObjects(GCObjectsReq) returns (GCObjectsResp);
   rpc GetMediaURL(GetMediaURLReq) returns (GetMediaURLResp);
-  rpc ListExpiredMedia(ListExpiredMediaReq) returns (ListExpiredMediaResp);
+  rpc MarkExpiredMedia(MarkExpiredMediaReq) returns (MarkExpiredMediaResp);
+  rpc UpdateContentStatus(UpdateContentStatusReq) returns (UpdateContentStatusResp);
+  rpc GetAssetRefInfo(GetAssetRefInfoReq) returns (GetAssetRefInfoResp);
 
   // Logs
   rpc UploadLogs(UploadLogsReq) returns (UploadLogsResp);

@@ -48,7 +48,9 @@ const (
 	Third_UnbindTarget_FullMethodName            = "/openim.third.third/UnbindTarget"
 	Third_GCObjects_FullMethodName               = "/openim.third.third/GCObjects"
 	Third_GetMediaURL_FullMethodName             = "/openim.third.third/GetMediaURL"
-	Third_ListExpiredMedia_FullMethodName        = "/openim.third.third/ListExpiredMedia"
+	Third_MarkExpiredMedia_FullMethodName        = "/openim.third.third/MarkExpiredMedia"
+	Third_UpdateContentStatus_FullMethodName     = "/openim.third.third/UpdateContentStatus"
+	Third_GetAssetRefInfo_FullMethodName         = "/openim.third.third/GetAssetRefInfo"
 	Third_UploadLogs_FullMethodName              = "/openim.third.third/UploadLogs"
 	Third_DeleteLogs_FullMethodName              = "/openim.third.third/DeleteLogs"
 	Third_SearchLogs_FullMethodName              = "/openim.third.third/SearchLogs"
@@ -73,7 +75,9 @@ type ThirdClient interface {
 	UnbindTarget(ctx context.Context, in *UnbindTargetReq, opts ...grpc.CallOption) (*UnbindTargetResp, error)
 	GCObjects(ctx context.Context, in *GCObjectsReq, opts ...grpc.CallOption) (*GCObjectsResp, error)
 	GetMediaURL(ctx context.Context, in *GetMediaURLReq, opts ...grpc.CallOption) (*GetMediaURLResp, error)
-	ListExpiredMedia(ctx context.Context, in *ListExpiredMediaReq, opts ...grpc.CallOption) (*ListExpiredMediaResp, error)
+	MarkExpiredMedia(ctx context.Context, in *MarkExpiredMediaReq, opts ...grpc.CallOption) (*MarkExpiredMediaResp, error)
+	UpdateContentStatus(ctx context.Context, in *UpdateContentStatusReq, opts ...grpc.CallOption) (*UpdateContentStatusResp, error)
+	GetAssetRefInfo(ctx context.Context, in *GetAssetRefInfoReq, opts ...grpc.CallOption) (*GetAssetRefInfoResp, error)
 	// Logs
 	UploadLogs(ctx context.Context, in *UploadLogsReq, opts ...grpc.CallOption) (*UploadLogsResp, error)
 	DeleteLogs(ctx context.Context, in *DeleteLogsReq, opts ...grpc.CallOption) (*DeleteLogsResp, error)
@@ -238,10 +242,30 @@ func (c *thirdClient) GetMediaURL(ctx context.Context, in *GetMediaURLReq, opts 
 	return out, nil
 }
 
-func (c *thirdClient) ListExpiredMedia(ctx context.Context, in *ListExpiredMediaReq, opts ...grpc.CallOption) (*ListExpiredMediaResp, error) {
+func (c *thirdClient) MarkExpiredMedia(ctx context.Context, in *MarkExpiredMediaReq, opts ...grpc.CallOption) (*MarkExpiredMediaResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListExpiredMediaResp)
-	err := c.cc.Invoke(ctx, Third_ListExpiredMedia_FullMethodName, in, out, cOpts...)
+	out := new(MarkExpiredMediaResp)
+	err := c.cc.Invoke(ctx, Third_MarkExpiredMedia_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *thirdClient) UpdateContentStatus(ctx context.Context, in *UpdateContentStatusReq, opts ...grpc.CallOption) (*UpdateContentStatusResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateContentStatusResp)
+	err := c.cc.Invoke(ctx, Third_UpdateContentStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *thirdClient) GetAssetRefInfo(ctx context.Context, in *GetAssetRefInfoReq, opts ...grpc.CallOption) (*GetAssetRefInfoResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAssetRefInfoResp)
+	err := c.cc.Invoke(ctx, Third_GetAssetRefInfo_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -297,7 +321,9 @@ type ThirdServer interface {
 	UnbindTarget(context.Context, *UnbindTargetReq) (*UnbindTargetResp, error)
 	GCObjects(context.Context, *GCObjectsReq) (*GCObjectsResp, error)
 	GetMediaURL(context.Context, *GetMediaURLReq) (*GetMediaURLResp, error)
-	ListExpiredMedia(context.Context, *ListExpiredMediaReq) (*ListExpiredMediaResp, error)
+	MarkExpiredMedia(context.Context, *MarkExpiredMediaReq) (*MarkExpiredMediaResp, error)
+	UpdateContentStatus(context.Context, *UpdateContentStatusReq) (*UpdateContentStatusResp, error)
+	GetAssetRefInfo(context.Context, *GetAssetRefInfoReq) (*GetAssetRefInfoResp, error)
 	// Logs
 	UploadLogs(context.Context, *UploadLogsReq) (*UploadLogsResp, error)
 	DeleteLogs(context.Context, *DeleteLogsReq) (*DeleteLogsResp, error)
@@ -357,8 +383,14 @@ func (UnimplementedThirdServer) GCObjects(context.Context, *GCObjectsReq) (*GCOb
 func (UnimplementedThirdServer) GetMediaURL(context.Context, *GetMediaURLReq) (*GetMediaURLResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMediaURL not implemented")
 }
-func (UnimplementedThirdServer) ListExpiredMedia(context.Context, *ListExpiredMediaReq) (*ListExpiredMediaResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListExpiredMedia not implemented")
+func (UnimplementedThirdServer) MarkExpiredMedia(context.Context, *MarkExpiredMediaReq) (*MarkExpiredMediaResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method MarkExpiredMedia not implemented")
+}
+func (UnimplementedThirdServer) UpdateContentStatus(context.Context, *UpdateContentStatusReq) (*UpdateContentStatusResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateContentStatus not implemented")
+}
+func (UnimplementedThirdServer) GetAssetRefInfo(context.Context, *GetAssetRefInfoReq) (*GetAssetRefInfoResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAssetRefInfo not implemented")
 }
 func (UnimplementedThirdServer) UploadLogs(context.Context, *UploadLogsReq) (*UploadLogsResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method UploadLogs not implemented")
@@ -660,20 +692,56 @@ func _Third_GetMediaURL_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Third_ListExpiredMedia_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListExpiredMediaReq)
+func _Third_MarkExpiredMedia_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarkExpiredMediaReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ThirdServer).ListExpiredMedia(ctx, in)
+		return srv.(ThirdServer).MarkExpiredMedia(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Third_ListExpiredMedia_FullMethodName,
+		FullMethod: Third_MarkExpiredMedia_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ThirdServer).ListExpiredMedia(ctx, req.(*ListExpiredMediaReq))
+		return srv.(ThirdServer).MarkExpiredMedia(ctx, req.(*MarkExpiredMediaReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Third_UpdateContentStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateContentStatusReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ThirdServer).UpdateContentStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Third_UpdateContentStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ThirdServer).UpdateContentStatus(ctx, req.(*UpdateContentStatusReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Third_GetAssetRefInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAssetRefInfoReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ThirdServer).GetAssetRefInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Third_GetAssetRefInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ThirdServer).GetAssetRefInfo(ctx, req.(*GetAssetRefInfoReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -800,8 +868,16 @@ var Third_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Third_GetMediaURL_Handler,
 		},
 		{
-			MethodName: "ListExpiredMedia",
-			Handler:    _Third_ListExpiredMedia_Handler,
+			MethodName: "MarkExpiredMedia",
+			Handler:    _Third_MarkExpiredMedia_Handler,
+		},
+		{
+			MethodName: "UpdateContentStatus",
+			Handler:    _Third_UpdateContentStatus_Handler,
+		},
+		{
+			MethodName: "GetAssetRefInfo",
+			Handler:    _Third_GetAssetRefInfo_Handler,
 		},
 		{
 			MethodName: "UploadLogs",

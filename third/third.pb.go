@@ -146,6 +146,58 @@ func (IMSessionType) EnumDescriptor() ([]byte, []int) {
 	return file_third_third_proto_rawDescGZIP(), []int{1}
 }
 
+type AssetRefContentStatus int32
+
+const (
+	AssetRefContentStatus_AssetRefContentStatusUnknown AssetRefContentStatus = 0
+	AssetRefContentStatus_AssetRefContentStatusNormal  AssetRefContentStatus = 1 // 正常可见
+	AssetRefContentStatus_AssetRefContentStatusUnbound AssetRefContentStatus = 2 // 业务解绑（保留期内，等待 GC）
+	AssetRefContentStatus_AssetRefContentStatusBlocked AssetRefContentStatus = 3 // 违规封禁
+)
+
+// Enum value maps for AssetRefContentStatus.
+var (
+	AssetRefContentStatus_name = map[int32]string{
+		0: "AssetRefContentStatusUnknown",
+		1: "AssetRefContentStatusNormal",
+		2: "AssetRefContentStatusUnbound",
+		3: "AssetRefContentStatusBlocked",
+	}
+	AssetRefContentStatus_value = map[string]int32{
+		"AssetRefContentStatusUnknown": 0,
+		"AssetRefContentStatusNormal":  1,
+		"AssetRefContentStatusUnbound": 2,
+		"AssetRefContentStatusBlocked": 3,
+	}
+)
+
+func (x AssetRefContentStatus) Enum() *AssetRefContentStatus {
+	p := new(AssetRefContentStatus)
+	*p = x
+	return p
+}
+
+func (x AssetRefContentStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AssetRefContentStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_third_third_proto_enumTypes[2].Descriptor()
+}
+
+func (AssetRefContentStatus) Type() protoreflect.EnumType {
+	return &file_third_third_proto_enumTypes[2]
+}
+
+func (x AssetRefContentStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AssetRefContentStatus.Descriptor instead.
+func (AssetRefContentStatus) EnumDescriptor() ([]byte, []int) {
+	return file_third_third_proto_rawDescGZIP(), []int{2}
+}
+
 type KeyValues struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key"`
@@ -2301,28 +2353,27 @@ func (x *GetMediaURLResp) GetObjectKey() string {
 	return ""
 }
 
-type ListExpiredMediaReq struct {
+// 标记过期资源（cron 调用，内部固化 GC 规则，无需参数）
+type MarkExpiredMediaReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	ExpireTime    int64                  `protobuf:"varint,1,opt,name=expireTime,proto3" json:"expireTime"`
-	TargetType    TargetType             `protobuf:"varint,2,opt,name=targetType,proto3,enum=openim.third.TargetType" json:"targetType"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListExpiredMediaReq) Reset() {
-	*x = ListExpiredMediaReq{}
+func (x *MarkExpiredMediaReq) Reset() {
+	*x = MarkExpiredMediaReq{}
 	mi := &file_third_third_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListExpiredMediaReq) String() string {
+func (x *MarkExpiredMediaReq) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListExpiredMediaReq) ProtoMessage() {}
+func (*MarkExpiredMediaReq) ProtoMessage() {}
 
-func (x *ListExpiredMediaReq) ProtoReflect() protoreflect.Message {
+func (x *MarkExpiredMediaReq) ProtoReflect() protoreflect.Message {
 	mi := &file_third_third_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2334,47 +2385,243 @@ func (x *ListExpiredMediaReq) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListExpiredMediaReq.ProtoReflect.Descriptor instead.
-func (*ListExpiredMediaReq) Descriptor() ([]byte, []int) {
+// Deprecated: Use MarkExpiredMediaReq.ProtoReflect.Descriptor instead.
+func (*MarkExpiredMediaReq) Descriptor() ([]byte, []int) {
 	return file_third_third_proto_rawDescGZIP(), []int{38}
 }
 
-func (x *ListExpiredMediaReq) GetExpireTime() int64 {
+type MarkExpiredMediaResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UnbindCount   int64                  `protobuf:"varint,1,opt,name=unbindCount,proto3" json:"unbindCount"` // 标记为 Unbound 的数量
+	DeleteCount   int64                  `protobuf:"varint,2,opt,name=deleteCount,proto3" json:"deleteCount"` // 标记为 Deleted 的数量
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MarkExpiredMediaResp) Reset() {
+	*x = MarkExpiredMediaResp{}
+	mi := &file_third_third_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MarkExpiredMediaResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MarkExpiredMediaResp) ProtoMessage() {}
+
+func (x *MarkExpiredMediaResp) ProtoReflect() protoreflect.Message {
+	mi := &file_third_third_proto_msgTypes[39]
 	if x != nil {
-		return x.ExpireTime
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MarkExpiredMediaResp.ProtoReflect.Descriptor instead.
+func (*MarkExpiredMediaResp) Descriptor() ([]byte, []int) {
+	return file_third_third_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *MarkExpiredMediaResp) GetUnbindCount() int64 {
+	if x != nil {
+		return x.UnbindCount
 	}
 	return 0
 }
 
-func (x *ListExpiredMediaReq) GetTargetType() TargetType {
+func (x *MarkExpiredMediaResp) GetDeleteCount() int64 {
+	if x != nil {
+		return x.DeleteCount
+	}
+	return 0
+}
+
+// 更新业务状态（审核封禁/解封）
+type UpdateContentStatusReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MediaIds      []string               `protobuf:"bytes,1,rep,name=mediaIds,proto3" json:"mediaIds"`
+	ContentStatus AssetRefContentStatus  `protobuf:"varint,2,opt,name=contentStatus,proto3,enum=openim.third.AssetRefContentStatus" json:"contentStatus"` // 仅允许 Normal / Blocked
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateContentStatusReq) Reset() {
+	*x = UpdateContentStatusReq{}
+	mi := &file_third_third_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateContentStatusReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateContentStatusReq) ProtoMessage() {}
+
+func (x *UpdateContentStatusReq) ProtoReflect() protoreflect.Message {
+	mi := &file_third_third_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateContentStatusReq.ProtoReflect.Descriptor instead.
+func (*UpdateContentStatusReq) Descriptor() ([]byte, []int) {
+	return file_third_third_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *UpdateContentStatusReq) GetMediaIds() []string {
+	if x != nil {
+		return x.MediaIds
+	}
+	return nil
+}
+
+func (x *UpdateContentStatusReq) GetContentStatus() AssetRefContentStatus {
+	if x != nil {
+		return x.ContentStatus
+	}
+	return AssetRefContentStatus_AssetRefContentStatusUnknown
+}
+
+type UpdateContentStatusResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateContentStatusResp) Reset() {
+	*x = UpdateContentStatusResp{}
+	mi := &file_third_third_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateContentStatusResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateContentStatusResp) ProtoMessage() {}
+
+func (x *UpdateContentStatusResp) ProtoReflect() protoreflect.Message {
+	mi := &file_third_third_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateContentStatusResp.ProtoReflect.Descriptor instead.
+func (*UpdateContentStatusResp) Descriptor() ([]byte, []int) {
+	return file_third_third_proto_rawDescGZIP(), []int{41}
+}
+
+// 查询资源绑定信息（仅返回正常可见的）
+type AssetRefInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MediaId       string                 `protobuf:"bytes,1,opt,name=mediaId,proto3" json:"mediaId"`
+	TargetId      string                 `protobuf:"bytes,2,opt,name=targetId,proto3" json:"targetId"`
+	TargetType    TargetType             `protobuf:"varint,3,opt,name=targetType,proto3,enum=openim.third.TargetType" json:"targetType"`
+	SessionType   IMSessionType          `protobuf:"varint,4,opt,name=sessionType,proto3,enum=openim.third.IMSessionType" json:"sessionType"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssetRefInfo) Reset() {
+	*x = AssetRefInfo{}
+	mi := &file_third_third_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssetRefInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssetRefInfo) ProtoMessage() {}
+
+func (x *AssetRefInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_third_third_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssetRefInfo.ProtoReflect.Descriptor instead.
+func (*AssetRefInfo) Descriptor() ([]byte, []int) {
+	return file_third_third_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *AssetRefInfo) GetMediaId() string {
+	if x != nil {
+		return x.MediaId
+	}
+	return ""
+}
+
+func (x *AssetRefInfo) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+func (x *AssetRefInfo) GetTargetType() TargetType {
 	if x != nil {
 		return x.TargetType
 	}
 	return TargetType_TargetTypeUnknown
 }
 
-type ListExpiredMediaResp struct {
+func (x *AssetRefInfo) GetSessionType() IMSessionType {
+	if x != nil {
+		return x.SessionType
+	}
+	return IMSessionType_IMSessionTypeUnknown
+}
+
+type GetAssetRefInfoReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	MediaIds      []string               `protobuf:"bytes,1,rep,name=mediaIds,proto3" json:"mediaIds"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListExpiredMediaResp) Reset() {
-	*x = ListExpiredMediaResp{}
-	mi := &file_third_third_proto_msgTypes[39]
+func (x *GetAssetRefInfoReq) Reset() {
+	*x = GetAssetRefInfoReq{}
+	mi := &file_third_third_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListExpiredMediaResp) String() string {
+func (x *GetAssetRefInfoReq) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListExpiredMediaResp) ProtoMessage() {}
+func (*GetAssetRefInfoReq) ProtoMessage() {}
 
-func (x *ListExpiredMediaResp) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[39]
+func (x *GetAssetRefInfoReq) ProtoReflect() protoreflect.Message {
+	mi := &file_third_third_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2385,14 +2632,58 @@ func (x *ListExpiredMediaResp) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListExpiredMediaResp.ProtoReflect.Descriptor instead.
-func (*ListExpiredMediaResp) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{39}
+// Deprecated: Use GetAssetRefInfoReq.ProtoReflect.Descriptor instead.
+func (*GetAssetRefInfoReq) Descriptor() ([]byte, []int) {
+	return file_third_third_proto_rawDescGZIP(), []int{43}
 }
 
-func (x *ListExpiredMediaResp) GetMediaIds() []string {
+func (x *GetAssetRefInfoReq) GetMediaIds() []string {
 	if x != nil {
 		return x.MediaIds
+	}
+	return nil
+}
+
+type GetAssetRefInfoResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Infos         []*AssetRefInfo        `protobuf:"bytes,1,rep,name=infos,proto3" json:"infos"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAssetRefInfoResp) Reset() {
+	*x = GetAssetRefInfoResp{}
+	mi := &file_third_third_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAssetRefInfoResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAssetRefInfoResp) ProtoMessage() {}
+
+func (x *GetAssetRefInfoResp) ProtoReflect() protoreflect.Message {
+	mi := &file_third_third_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAssetRefInfoResp.ProtoReflect.Descriptor instead.
+func (*GetAssetRefInfoResp) Descriptor() ([]byte, []int) {
+	return file_third_third_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *GetAssetRefInfoResp) GetInfos() []*AssetRefInfo {
+	if x != nil {
+		return x.Infos
 	}
 	return nil
 }
@@ -2411,7 +2702,7 @@ type UploadLogsReq struct {
 
 func (x *UploadLogsReq) Reset() {
 	*x = UploadLogsReq{}
-	mi := &file_third_third_proto_msgTypes[40]
+	mi := &file_third_third_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2423,7 +2714,7 @@ func (x *UploadLogsReq) String() string {
 func (*UploadLogsReq) ProtoMessage() {}
 
 func (x *UploadLogsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[40]
+	mi := &file_third_third_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2436,7 +2727,7 @@ func (x *UploadLogsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadLogsReq.ProtoReflect.Descriptor instead.
 func (*UploadLogsReq) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{40}
+	return file_third_third_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *UploadLogsReq) GetPlatform() int32 {
@@ -2482,7 +2773,7 @@ type UploadLogsResp struct {
 
 func (x *UploadLogsResp) Reset() {
 	*x = UploadLogsResp{}
-	mi := &file_third_third_proto_msgTypes[41]
+	mi := &file_third_third_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2494,7 +2785,7 @@ func (x *UploadLogsResp) String() string {
 func (*UploadLogsResp) ProtoMessage() {}
 
 func (x *UploadLogsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[41]
+	mi := &file_third_third_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2507,7 +2798,7 @@ func (x *UploadLogsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadLogsResp.ProtoReflect.Descriptor instead.
 func (*UploadLogsResp) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{41}
+	return file_third_third_proto_rawDescGZIP(), []int{46}
 }
 
 type DeleteLogsReq struct {
@@ -2519,7 +2810,7 @@ type DeleteLogsReq struct {
 
 func (x *DeleteLogsReq) Reset() {
 	*x = DeleteLogsReq{}
-	mi := &file_third_third_proto_msgTypes[42]
+	mi := &file_third_third_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2531,7 +2822,7 @@ func (x *DeleteLogsReq) String() string {
 func (*DeleteLogsReq) ProtoMessage() {}
 
 func (x *DeleteLogsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[42]
+	mi := &file_third_third_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2544,7 +2835,7 @@ func (x *DeleteLogsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLogsReq.ProtoReflect.Descriptor instead.
 func (*DeleteLogsReq) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{42}
+	return file_third_third_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *DeleteLogsReq) GetLogIDs() []string {
@@ -2562,7 +2853,7 @@ type DeleteLogsResp struct {
 
 func (x *DeleteLogsResp) Reset() {
 	*x = DeleteLogsResp{}
-	mi := &file_third_third_proto_msgTypes[43]
+	mi := &file_third_third_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2574,7 +2865,7 @@ func (x *DeleteLogsResp) String() string {
 func (*DeleteLogsResp) ProtoMessage() {}
 
 func (x *DeleteLogsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[43]
+	mi := &file_third_third_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2587,7 +2878,7 @@ func (x *DeleteLogsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLogsResp.ProtoReflect.Descriptor instead.
 func (*DeleteLogsResp) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{43}
+	return file_third_third_proto_rawDescGZIP(), []int{48}
 }
 
 type SearchLogsReq struct {
@@ -2602,7 +2893,7 @@ type SearchLogsReq struct {
 
 func (x *SearchLogsReq) Reset() {
 	*x = SearchLogsReq{}
-	mi := &file_third_third_proto_msgTypes[44]
+	mi := &file_third_third_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2614,7 +2905,7 @@ func (x *SearchLogsReq) String() string {
 func (*SearchLogsReq) ProtoMessage() {}
 
 func (x *SearchLogsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[44]
+	mi := &file_third_third_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2627,7 +2918,7 @@ func (x *SearchLogsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchLogsReq.ProtoReflect.Descriptor instead.
 func (*SearchLogsReq) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{44}
+	return file_third_third_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *SearchLogsReq) GetKeyword() string {
@@ -2676,7 +2967,7 @@ type LogInfo struct {
 
 func (x *LogInfo) Reset() {
 	*x = LogInfo{}
-	mi := &file_third_third_proto_msgTypes[45]
+	mi := &file_third_third_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2688,7 +2979,7 @@ func (x *LogInfo) String() string {
 func (*LogInfo) ProtoMessage() {}
 
 func (x *LogInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[45]
+	mi := &file_third_third_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2701,7 +2992,7 @@ func (x *LogInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogInfo.ProtoReflect.Descriptor instead.
 func (*LogInfo) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{45}
+	return file_third_third_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *LogInfo) GetUserID() string {
@@ -2784,7 +3075,7 @@ type SearchLogsResp struct {
 
 func (x *SearchLogsResp) Reset() {
 	*x = SearchLogsResp{}
-	mi := &file_third_third_proto_msgTypes[46]
+	mi := &file_third_third_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2796,7 +3087,7 @@ func (x *SearchLogsResp) String() string {
 func (*SearchLogsResp) ProtoMessage() {}
 
 func (x *SearchLogsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_third_third_proto_msgTypes[46]
+	mi := &file_third_third_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2809,7 +3100,7 @@ func (x *SearchLogsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchLogsResp.ProtoReflect.Descriptor instead.
 func (*SearchLogsResp) Descriptor() ([]byte, []int) {
-	return file_third_third_proto_rawDescGZIP(), []int{46}
+	return file_third_third_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *SearchLogsResp) GetLogsInfos() []*LogInfo {
@@ -2996,16 +3287,26 @@ const file_third_third_proto_rawDesc = "" +
 	"targetType\x18\x04 \x01(\x0e2\x18.openim.third.TargetTypeR\n" +
 	"targetType\x12=\n" +
 	"\vsessionType\x18\x05 \x01(\x0e2\x1b.openim.third.IMSessionTypeR\vsessionType\x12\x1c\n" +
-	"\tobjectKey\x18\x06 \x01(\tR\tobjectKey\"o\n" +
-	"\x13ListExpiredMediaReq\x12\x1e\n" +
+	"\tobjectKey\x18\x06 \x01(\tR\tobjectKey\"\x15\n" +
+	"\x13MarkExpiredMediaReq\"Z\n" +
+	"\x14MarkExpiredMediaResp\x12 \n" +
+	"\vunbindCount\x18\x01 \x01(\x03R\vunbindCount\x12 \n" +
+	"\vdeleteCount\x18\x02 \x01(\x03R\vdeleteCount\"\x7f\n" +
+	"\x16UpdateContentStatusReq\x12\x1a\n" +
+	"\bmediaIds\x18\x01 \x03(\tR\bmediaIds\x12I\n" +
+	"\rcontentStatus\x18\x02 \x01(\x0e2#.openim.third.AssetRefContentStatusR\rcontentStatus\"\x19\n" +
+	"\x17UpdateContentStatusResp\"\xbd\x01\n" +
+	"\fAssetRefInfo\x12\x18\n" +
+	"\amediaId\x18\x01 \x01(\tR\amediaId\x12\x1a\n" +
+	"\btargetId\x18\x02 \x01(\tR\btargetId\x128\n" +
 	"\n" +
-	"expireTime\x18\x01 \x01(\x03R\n" +
-	"expireTime\x128\n" +
-	"\n" +
-	"targetType\x18\x02 \x01(\x0e2\x18.openim.third.TargetTypeR\n" +
-	"targetType\"2\n" +
-	"\x14ListExpiredMediaResp\x12\x1a\n" +
-	"\bmediaIds\x18\x01 \x03(\tR\bmediaIds\"\xac\x01\n" +
+	"targetType\x18\x03 \x01(\x0e2\x18.openim.third.TargetTypeR\n" +
+	"targetType\x12=\n" +
+	"\vsessionType\x18\x04 \x01(\x0e2\x1b.openim.third.IMSessionTypeR\vsessionType\"0\n" +
+	"\x12GetAssetRefInfoReq\x12\x1a\n" +
+	"\bmediaIds\x18\x01 \x03(\tR\bmediaIds\"G\n" +
+	"\x13GetAssetRefInfoResp\x120\n" +
+	"\x05infos\x18\x01 \x03(\v2\x1a.openim.third.AssetRefInfoR\x05infos\"\xac\x01\n" +
 	"\rUploadLogsReq\x12\x1a\n" +
 	"\bplatform\x18\x01 \x01(\x05R\bplatform\x121\n" +
 	"\bfileURLs\x18\x02 \x03(\v2\x15.openim.third.fileURLR\bfileURLs\x12\"\n" +
@@ -3054,7 +3355,12 @@ const file_third_third_proto_rawDesc = "" +
 	"\rIMSessionType\x12\x18\n" +
 	"\x14IMSessionTypeUnknown\x10\x00\x12\x17\n" +
 	"\x13IMSessionTypeSingle\x10\x01\x12\x16\n" +
-	"\x12IMSessionTypeGroup\x10\x022\x91\f\n" +
+	"\x12IMSessionTypeGroup\x10\x02*\x9e\x01\n" +
+	"\x15AssetRefContentStatus\x12 \n" +
+	"\x1cAssetRefContentStatusUnknown\x10\x00\x12\x1f\n" +
+	"\x1bAssetRefContentStatusNormal\x10\x01\x12 \n" +
+	"\x1cAssetRefContentStatusUnbound\x10\x02\x12 \n" +
+	"\x1cAssetRefContentStatusBlocked\x10\x032\xcd\r\n" +
 	"\x05third\x12D\n" +
 	"\tPartLimit\x12\x1a.openim.third.PartLimitReq\x1a\x1b.openim.third.PartLimitResp\x12A\n" +
 	"\bPartSize\x12\x19.openim.third.PartSizeReq\x1a\x1a.openim.third.PartSizeResp\x12n\n" +
@@ -3072,7 +3378,9 @@ const file_third_third_proto_rawDesc = "" +
 	"\fUnbindTarget\x12\x1d.openim.third.UnbindTargetReq\x1a\x1e.openim.third.UnbindTargetResp\x12D\n" +
 	"\tGCObjects\x12\x1a.openim.third.GCObjectsReq\x1a\x1b.openim.third.GCObjectsResp\x12J\n" +
 	"\vGetMediaURL\x12\x1c.openim.third.GetMediaURLReq\x1a\x1d.openim.third.GetMediaURLResp\x12Y\n" +
-	"\x10ListExpiredMedia\x12!.openim.third.ListExpiredMediaReq\x1a\".openim.third.ListExpiredMediaResp\x12G\n" +
+	"\x10MarkExpiredMedia\x12!.openim.third.MarkExpiredMediaReq\x1a\".openim.third.MarkExpiredMediaResp\x12b\n" +
+	"\x13UpdateContentStatus\x12$.openim.third.UpdateContentStatusReq\x1a%.openim.third.UpdateContentStatusResp\x12V\n" +
+	"\x0fGetAssetRefInfo\x12 .openim.third.GetAssetRefInfoReq\x1a!.openim.third.GetAssetRefInfoResp\x12G\n" +
 	"\n" +
 	"UploadLogs\x12\x1b.openim.third.UploadLogsReq\x1a\x1c.openim.third.UploadLogsResp\x12G\n" +
 	"\n" +
@@ -3092,130 +3400,143 @@ func file_third_third_proto_rawDescGZIP() []byte {
 	return file_third_third_proto_rawDescData
 }
 
-var file_third_third_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_third_third_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
+var file_third_third_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_third_third_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
 var file_third_third_proto_goTypes = []any{
 	(TargetType)(0),                     // 0: openim.third.TargetType
 	(IMSessionType)(0),                  // 1: openim.third.IMSessionType
-	(*KeyValues)(nil),                   // 2: openim.third.KeyValues
-	(*SignPart)(nil),                    // 3: openim.third.SignPart
-	(*AuthSignParts)(nil),               // 4: openim.third.AuthSignParts
-	(*PartLimitReq)(nil),                // 5: openim.third.PartLimitReq
-	(*PartLimitResp)(nil),               // 6: openim.third.PartLimitResp
-	(*PartSizeReq)(nil),                 // 7: openim.third.PartSizeReq
-	(*PartSizeResp)(nil),                // 8: openim.third.PartSizeResp
-	(*InitiateMultipartUploadReq)(nil),  // 9: openim.third.InitiateMultipartUploadReq
-	(*UploadInfo)(nil),                  // 10: openim.third.UploadInfo
-	(*InitiateMultipartUploadResp)(nil), // 11: openim.third.InitiateMultipartUploadResp
-	(*AuthSignReq)(nil),                 // 12: openim.third.AuthSignReq
-	(*AuthSignResp)(nil),                // 13: openim.third.AuthSignResp
-	(*CompleteMultipartUploadReq)(nil),  // 14: openim.third.CompleteMultipartUploadReq
-	(*CompleteMultipartUploadResp)(nil), // 15: openim.third.CompleteMultipartUploadResp
-	(*AccessURLReq)(nil),                // 16: openim.third.AccessURLReq
-	(*AccessURLResp)(nil),               // 17: openim.third.AccessURLResp
-	(*InitiateFormDataReq)(nil),         // 18: openim.third.InitiateFormDataReq
-	(*InitiateFormDataResp)(nil),        // 19: openim.third.InitiateFormDataResp
-	(*CompleteFormDataReq)(nil),         // 20: openim.third.CompleteFormDataReq
-	(*CompleteFormDataResp)(nil),        // 21: openim.third.CompleteFormDataResp
-	(*DeleteOutdatedDataReq)(nil),       // 22: openim.third.DeleteOutdatedDataReq
-	(*DeleteOutdatedDataResp)(nil),      // 23: openim.third.DeleteOutdatedDataResp
-	(*FcmUpdateTokenReq)(nil),           // 24: openim.third.FcmUpdateTokenReq
-	(*FcmUpdateTokenResp)(nil),          // 25: openim.third.FcmUpdateTokenResp
-	(*SetAppBadgeReq)(nil),              // 26: openim.third.SetAppBadgeReq
-	(*SetAppBadgeResp)(nil),             // 27: openim.third.SetAppBadgeResp
-	(*FileURL)(nil),                     // 28: openim.third.fileURL
-	(*BindTargetReq)(nil),               // 29: openim.third.BindTargetReq
-	(*BindTargetResp)(nil),              // 30: openim.third.BindTargetResp
-	(*UnbindTargetReq)(nil),             // 31: openim.third.UnbindTargetReq
-	(*UnbindTargetResp)(nil),            // 32: openim.third.UnbindTargetResp
-	(*GCObjectsReq)(nil),                // 33: openim.third.GCObjectsReq
-	(*GCObjectsResp)(nil),               // 34: openim.third.GCObjectsResp
-	(*MediaOpt)(nil),                    // 35: openim.third.MediaOpt
-	(*VideoOpt)(nil),                    // 36: openim.third.VideoOpt
-	(*ImageOpt)(nil),                    // 37: openim.third.ImageOpt
-	(*GetMediaURLReq)(nil),              // 38: openim.third.GetMediaURLReq
-	(*GetMediaURLResp)(nil),             // 39: openim.third.GetMediaURLResp
-	(*ListExpiredMediaReq)(nil),         // 40: openim.third.ListExpiredMediaReq
-	(*ListExpiredMediaResp)(nil),        // 41: openim.third.ListExpiredMediaResp
-	(*UploadLogsReq)(nil),               // 42: openim.third.UploadLogsReq
-	(*UploadLogsResp)(nil),              // 43: openim.third.UploadLogsResp
-	(*DeleteLogsReq)(nil),               // 44: openim.third.DeleteLogsReq
-	(*DeleteLogsResp)(nil),              // 45: openim.third.DeleteLogsResp
-	(*SearchLogsReq)(nil),               // 46: openim.third.SearchLogsReq
-	(*LogInfo)(nil),                     // 47: openim.third.LogInfo
-	(*SearchLogsResp)(nil),              // 48: openim.third.SearchLogsResp
-	nil,                                 // 49: openim.third.AccessURLReq.QueryEntry
-	nil,                                 // 50: openim.third.InitiateFormDataResp.FormDataEntry
-	(*sdkws.RequestPagination)(nil),     // 51: openim.sdkws.RequestPagination
+	(AssetRefContentStatus)(0),          // 2: openim.third.AssetRefContentStatus
+	(*KeyValues)(nil),                   // 3: openim.third.KeyValues
+	(*SignPart)(nil),                    // 4: openim.third.SignPart
+	(*AuthSignParts)(nil),               // 5: openim.third.AuthSignParts
+	(*PartLimitReq)(nil),                // 6: openim.third.PartLimitReq
+	(*PartLimitResp)(nil),               // 7: openim.third.PartLimitResp
+	(*PartSizeReq)(nil),                 // 8: openim.third.PartSizeReq
+	(*PartSizeResp)(nil),                // 9: openim.third.PartSizeResp
+	(*InitiateMultipartUploadReq)(nil),  // 10: openim.third.InitiateMultipartUploadReq
+	(*UploadInfo)(nil),                  // 11: openim.third.UploadInfo
+	(*InitiateMultipartUploadResp)(nil), // 12: openim.third.InitiateMultipartUploadResp
+	(*AuthSignReq)(nil),                 // 13: openim.third.AuthSignReq
+	(*AuthSignResp)(nil),                // 14: openim.third.AuthSignResp
+	(*CompleteMultipartUploadReq)(nil),  // 15: openim.third.CompleteMultipartUploadReq
+	(*CompleteMultipartUploadResp)(nil), // 16: openim.third.CompleteMultipartUploadResp
+	(*AccessURLReq)(nil),                // 17: openim.third.AccessURLReq
+	(*AccessURLResp)(nil),               // 18: openim.third.AccessURLResp
+	(*InitiateFormDataReq)(nil),         // 19: openim.third.InitiateFormDataReq
+	(*InitiateFormDataResp)(nil),        // 20: openim.third.InitiateFormDataResp
+	(*CompleteFormDataReq)(nil),         // 21: openim.third.CompleteFormDataReq
+	(*CompleteFormDataResp)(nil),        // 22: openim.third.CompleteFormDataResp
+	(*DeleteOutdatedDataReq)(nil),       // 23: openim.third.DeleteOutdatedDataReq
+	(*DeleteOutdatedDataResp)(nil),      // 24: openim.third.DeleteOutdatedDataResp
+	(*FcmUpdateTokenReq)(nil),           // 25: openim.third.FcmUpdateTokenReq
+	(*FcmUpdateTokenResp)(nil),          // 26: openim.third.FcmUpdateTokenResp
+	(*SetAppBadgeReq)(nil),              // 27: openim.third.SetAppBadgeReq
+	(*SetAppBadgeResp)(nil),             // 28: openim.third.SetAppBadgeResp
+	(*FileURL)(nil),                     // 29: openim.third.fileURL
+	(*BindTargetReq)(nil),               // 30: openim.third.BindTargetReq
+	(*BindTargetResp)(nil),              // 31: openim.third.BindTargetResp
+	(*UnbindTargetReq)(nil),             // 32: openim.third.UnbindTargetReq
+	(*UnbindTargetResp)(nil),            // 33: openim.third.UnbindTargetResp
+	(*GCObjectsReq)(nil),                // 34: openim.third.GCObjectsReq
+	(*GCObjectsResp)(nil),               // 35: openim.third.GCObjectsResp
+	(*MediaOpt)(nil),                    // 36: openim.third.MediaOpt
+	(*VideoOpt)(nil),                    // 37: openim.third.VideoOpt
+	(*ImageOpt)(nil),                    // 38: openim.third.ImageOpt
+	(*GetMediaURLReq)(nil),              // 39: openim.third.GetMediaURLReq
+	(*GetMediaURLResp)(nil),             // 40: openim.third.GetMediaURLResp
+	(*MarkExpiredMediaReq)(nil),         // 41: openim.third.MarkExpiredMediaReq
+	(*MarkExpiredMediaResp)(nil),        // 42: openim.third.MarkExpiredMediaResp
+	(*UpdateContentStatusReq)(nil),      // 43: openim.third.UpdateContentStatusReq
+	(*UpdateContentStatusResp)(nil),     // 44: openim.third.UpdateContentStatusResp
+	(*AssetRefInfo)(nil),                // 45: openim.third.AssetRefInfo
+	(*GetAssetRefInfoReq)(nil),          // 46: openim.third.GetAssetRefInfoReq
+	(*GetAssetRefInfoResp)(nil),         // 47: openim.third.GetAssetRefInfoResp
+	(*UploadLogsReq)(nil),               // 48: openim.third.UploadLogsReq
+	(*UploadLogsResp)(nil),              // 49: openim.third.UploadLogsResp
+	(*DeleteLogsReq)(nil),               // 50: openim.third.DeleteLogsReq
+	(*DeleteLogsResp)(nil),              // 51: openim.third.DeleteLogsResp
+	(*SearchLogsReq)(nil),               // 52: openim.third.SearchLogsReq
+	(*LogInfo)(nil),                     // 53: openim.third.LogInfo
+	(*SearchLogsResp)(nil),              // 54: openim.third.SearchLogsResp
+	nil,                                 // 55: openim.third.AccessURLReq.QueryEntry
+	nil,                                 // 56: openim.third.InitiateFormDataResp.FormDataEntry
+	(*sdkws.RequestPagination)(nil),     // 57: openim.sdkws.RequestPagination
 }
 var file_third_third_proto_depIdxs = []int32{
-	2,  // 0: openim.third.SignPart.query:type_name -> openim.third.KeyValues
-	2,  // 1: openim.third.SignPart.header:type_name -> openim.third.KeyValues
-	2,  // 2: openim.third.AuthSignParts.query:type_name -> openim.third.KeyValues
-	2,  // 3: openim.third.AuthSignParts.header:type_name -> openim.third.KeyValues
-	3,  // 4: openim.third.AuthSignParts.parts:type_name -> openim.third.SignPart
-	4,  // 5: openim.third.UploadInfo.sign:type_name -> openim.third.AuthSignParts
-	10, // 6: openim.third.InitiateMultipartUploadResp.upload:type_name -> openim.third.UploadInfo
-	2,  // 7: openim.third.AuthSignResp.query:type_name -> openim.third.KeyValues
-	2,  // 8: openim.third.AuthSignResp.header:type_name -> openim.third.KeyValues
-	3,  // 9: openim.third.AuthSignResp.parts:type_name -> openim.third.SignPart
-	49, // 10: openim.third.AccessURLReq.query:type_name -> openim.third.AccessURLReq.QueryEntry
-	2,  // 11: openim.third.InitiateFormDataResp.header:type_name -> openim.third.KeyValues
-	50, // 12: openim.third.InitiateFormDataResp.formData:type_name -> openim.third.InitiateFormDataResp.FormDataEntry
+	3,  // 0: openim.third.SignPart.query:type_name -> openim.third.KeyValues
+	3,  // 1: openim.third.SignPart.header:type_name -> openim.third.KeyValues
+	3,  // 2: openim.third.AuthSignParts.query:type_name -> openim.third.KeyValues
+	3,  // 3: openim.third.AuthSignParts.header:type_name -> openim.third.KeyValues
+	4,  // 4: openim.third.AuthSignParts.parts:type_name -> openim.third.SignPart
+	5,  // 5: openim.third.UploadInfo.sign:type_name -> openim.third.AuthSignParts
+	11, // 6: openim.third.InitiateMultipartUploadResp.upload:type_name -> openim.third.UploadInfo
+	3,  // 7: openim.third.AuthSignResp.query:type_name -> openim.third.KeyValues
+	3,  // 8: openim.third.AuthSignResp.header:type_name -> openim.third.KeyValues
+	4,  // 9: openim.third.AuthSignResp.parts:type_name -> openim.third.SignPart
+	55, // 10: openim.third.AccessURLReq.query:type_name -> openim.third.AccessURLReq.QueryEntry
+	3,  // 11: openim.third.InitiateFormDataResp.header:type_name -> openim.third.KeyValues
+	56, // 12: openim.third.InitiateFormDataResp.formData:type_name -> openim.third.InitiateFormDataResp.FormDataEntry
 	0,  // 13: openim.third.BindTargetReq.targetType:type_name -> openim.third.TargetType
 	1,  // 14: openim.third.BindTargetReq.sessionType:type_name -> openim.third.IMSessionType
-	37, // 15: openim.third.MediaOpt.image:type_name -> openim.third.ImageOpt
-	36, // 16: openim.third.MediaOpt.video:type_name -> openim.third.VideoOpt
-	35, // 17: openim.third.GetMediaURLReq.opt:type_name -> openim.third.MediaOpt
+	38, // 15: openim.third.MediaOpt.image:type_name -> openim.third.ImageOpt
+	37, // 16: openim.third.MediaOpt.video:type_name -> openim.third.VideoOpt
+	36, // 17: openim.third.GetMediaURLReq.opt:type_name -> openim.third.MediaOpt
 	0,  // 18: openim.third.GetMediaURLResp.targetType:type_name -> openim.third.TargetType
 	1,  // 19: openim.third.GetMediaURLResp.sessionType:type_name -> openim.third.IMSessionType
-	0,  // 20: openim.third.ListExpiredMediaReq.targetType:type_name -> openim.third.TargetType
-	28, // 21: openim.third.UploadLogsReq.fileURLs:type_name -> openim.third.fileURL
-	51, // 22: openim.third.SearchLogsReq.pagination:type_name -> openim.sdkws.RequestPagination
-	47, // 23: openim.third.SearchLogsResp.logsInfos:type_name -> openim.third.LogInfo
-	5,  // 24: openim.third.third.PartLimit:input_type -> openim.third.PartLimitReq
-	7,  // 25: openim.third.third.PartSize:input_type -> openim.third.PartSizeReq
-	9,  // 26: openim.third.third.InitiateMultipartUpload:input_type -> openim.third.InitiateMultipartUploadReq
-	12, // 27: openim.third.third.AuthSign:input_type -> openim.third.AuthSignReq
-	14, // 28: openim.third.third.CompleteMultipartUpload:input_type -> openim.third.CompleteMultipartUploadReq
-	16, // 29: openim.third.third.AccessURL:input_type -> openim.third.AccessURLReq
-	18, // 30: openim.third.third.InitiateFormData:input_type -> openim.third.InitiateFormDataReq
-	20, // 31: openim.third.third.CompleteFormData:input_type -> openim.third.CompleteFormDataReq
-	22, // 32: openim.third.third.DeleteOutdatedData:input_type -> openim.third.DeleteOutdatedDataReq
-	24, // 33: openim.third.third.FcmUpdateToken:input_type -> openim.third.FcmUpdateTokenReq
-	26, // 34: openim.third.third.SetAppBadge:input_type -> openim.third.SetAppBadgeReq
-	29, // 35: openim.third.third.BindTarget:input_type -> openim.third.BindTargetReq
-	31, // 36: openim.third.third.UnbindTarget:input_type -> openim.third.UnbindTargetReq
-	33, // 37: openim.third.third.GCObjects:input_type -> openim.third.GCObjectsReq
-	38, // 38: openim.third.third.GetMediaURL:input_type -> openim.third.GetMediaURLReq
-	40, // 39: openim.third.third.ListExpiredMedia:input_type -> openim.third.ListExpiredMediaReq
-	42, // 40: openim.third.third.UploadLogs:input_type -> openim.third.UploadLogsReq
-	44, // 41: openim.third.third.DeleteLogs:input_type -> openim.third.DeleteLogsReq
-	46, // 42: openim.third.third.SearchLogs:input_type -> openim.third.SearchLogsReq
-	6,  // 43: openim.third.third.PartLimit:output_type -> openim.third.PartLimitResp
-	8,  // 44: openim.third.third.PartSize:output_type -> openim.third.PartSizeResp
-	11, // 45: openim.third.third.InitiateMultipartUpload:output_type -> openim.third.InitiateMultipartUploadResp
-	13, // 46: openim.third.third.AuthSign:output_type -> openim.third.AuthSignResp
-	15, // 47: openim.third.third.CompleteMultipartUpload:output_type -> openim.third.CompleteMultipartUploadResp
-	17, // 48: openim.third.third.AccessURL:output_type -> openim.third.AccessURLResp
-	19, // 49: openim.third.third.InitiateFormData:output_type -> openim.third.InitiateFormDataResp
-	21, // 50: openim.third.third.CompleteFormData:output_type -> openim.third.CompleteFormDataResp
-	23, // 51: openim.third.third.DeleteOutdatedData:output_type -> openim.third.DeleteOutdatedDataResp
-	25, // 52: openim.third.third.FcmUpdateToken:output_type -> openim.third.FcmUpdateTokenResp
-	27, // 53: openim.third.third.SetAppBadge:output_type -> openim.third.SetAppBadgeResp
-	30, // 54: openim.third.third.BindTarget:output_type -> openim.third.BindTargetResp
-	32, // 55: openim.third.third.UnbindTarget:output_type -> openim.third.UnbindTargetResp
-	34, // 56: openim.third.third.GCObjects:output_type -> openim.third.GCObjectsResp
-	39, // 57: openim.third.third.GetMediaURL:output_type -> openim.third.GetMediaURLResp
-	41, // 58: openim.third.third.ListExpiredMedia:output_type -> openim.third.ListExpiredMediaResp
-	43, // 59: openim.third.third.UploadLogs:output_type -> openim.third.UploadLogsResp
-	45, // 60: openim.third.third.DeleteLogs:output_type -> openim.third.DeleteLogsResp
-	48, // 61: openim.third.third.SearchLogs:output_type -> openim.third.SearchLogsResp
-	43, // [43:62] is the sub-list for method output_type
-	24, // [24:43] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	2,  // 20: openim.third.UpdateContentStatusReq.contentStatus:type_name -> openim.third.AssetRefContentStatus
+	0,  // 21: openim.third.AssetRefInfo.targetType:type_name -> openim.third.TargetType
+	1,  // 22: openim.third.AssetRefInfo.sessionType:type_name -> openim.third.IMSessionType
+	45, // 23: openim.third.GetAssetRefInfoResp.infos:type_name -> openim.third.AssetRefInfo
+	29, // 24: openim.third.UploadLogsReq.fileURLs:type_name -> openim.third.fileURL
+	57, // 25: openim.third.SearchLogsReq.pagination:type_name -> openim.sdkws.RequestPagination
+	53, // 26: openim.third.SearchLogsResp.logsInfos:type_name -> openim.third.LogInfo
+	6,  // 27: openim.third.third.PartLimit:input_type -> openim.third.PartLimitReq
+	8,  // 28: openim.third.third.PartSize:input_type -> openim.third.PartSizeReq
+	10, // 29: openim.third.third.InitiateMultipartUpload:input_type -> openim.third.InitiateMultipartUploadReq
+	13, // 30: openim.third.third.AuthSign:input_type -> openim.third.AuthSignReq
+	15, // 31: openim.third.third.CompleteMultipartUpload:input_type -> openim.third.CompleteMultipartUploadReq
+	17, // 32: openim.third.third.AccessURL:input_type -> openim.third.AccessURLReq
+	19, // 33: openim.third.third.InitiateFormData:input_type -> openim.third.InitiateFormDataReq
+	21, // 34: openim.third.third.CompleteFormData:input_type -> openim.third.CompleteFormDataReq
+	23, // 35: openim.third.third.DeleteOutdatedData:input_type -> openim.third.DeleteOutdatedDataReq
+	25, // 36: openim.third.third.FcmUpdateToken:input_type -> openim.third.FcmUpdateTokenReq
+	27, // 37: openim.third.third.SetAppBadge:input_type -> openim.third.SetAppBadgeReq
+	30, // 38: openim.third.third.BindTarget:input_type -> openim.third.BindTargetReq
+	32, // 39: openim.third.third.UnbindTarget:input_type -> openim.third.UnbindTargetReq
+	34, // 40: openim.third.third.GCObjects:input_type -> openim.third.GCObjectsReq
+	39, // 41: openim.third.third.GetMediaURL:input_type -> openim.third.GetMediaURLReq
+	41, // 42: openim.third.third.MarkExpiredMedia:input_type -> openim.third.MarkExpiredMediaReq
+	43, // 43: openim.third.third.UpdateContentStatus:input_type -> openim.third.UpdateContentStatusReq
+	46, // 44: openim.third.third.GetAssetRefInfo:input_type -> openim.third.GetAssetRefInfoReq
+	48, // 45: openim.third.third.UploadLogs:input_type -> openim.third.UploadLogsReq
+	50, // 46: openim.third.third.DeleteLogs:input_type -> openim.third.DeleteLogsReq
+	52, // 47: openim.third.third.SearchLogs:input_type -> openim.third.SearchLogsReq
+	7,  // 48: openim.third.third.PartLimit:output_type -> openim.third.PartLimitResp
+	9,  // 49: openim.third.third.PartSize:output_type -> openim.third.PartSizeResp
+	12, // 50: openim.third.third.InitiateMultipartUpload:output_type -> openim.third.InitiateMultipartUploadResp
+	14, // 51: openim.third.third.AuthSign:output_type -> openim.third.AuthSignResp
+	16, // 52: openim.third.third.CompleteMultipartUpload:output_type -> openim.third.CompleteMultipartUploadResp
+	18, // 53: openim.third.third.AccessURL:output_type -> openim.third.AccessURLResp
+	20, // 54: openim.third.third.InitiateFormData:output_type -> openim.third.InitiateFormDataResp
+	22, // 55: openim.third.third.CompleteFormData:output_type -> openim.third.CompleteFormDataResp
+	24, // 56: openim.third.third.DeleteOutdatedData:output_type -> openim.third.DeleteOutdatedDataResp
+	26, // 57: openim.third.third.FcmUpdateToken:output_type -> openim.third.FcmUpdateTokenResp
+	28, // 58: openim.third.third.SetAppBadge:output_type -> openim.third.SetAppBadgeResp
+	31, // 59: openim.third.third.BindTarget:output_type -> openim.third.BindTargetResp
+	33, // 60: openim.third.third.UnbindTarget:output_type -> openim.third.UnbindTargetResp
+	35, // 61: openim.third.third.GCObjects:output_type -> openim.third.GCObjectsResp
+	40, // 62: openim.third.third.GetMediaURL:output_type -> openim.third.GetMediaURLResp
+	42, // 63: openim.third.third.MarkExpiredMedia:output_type -> openim.third.MarkExpiredMediaResp
+	44, // 64: openim.third.third.UpdateContentStatus:output_type -> openim.third.UpdateContentStatusResp
+	47, // 65: openim.third.third.GetAssetRefInfo:output_type -> openim.third.GetAssetRefInfoResp
+	49, // 66: openim.third.third.UploadLogs:output_type -> openim.third.UploadLogsResp
+	51, // 67: openim.third.third.DeleteLogs:output_type -> openim.third.DeleteLogsResp
+	54, // 68: openim.third.third.SearchLogs:output_type -> openim.third.SearchLogsResp
+	48, // [48:69] is the sub-list for method output_type
+	27, // [27:48] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_third_third_proto_init() }
@@ -3233,8 +3554,8 @@ func file_third_third_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_third_third_proto_rawDesc), len(file_third_third_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   49,
+			NumEnums:      3,
+			NumMessages:   54,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
