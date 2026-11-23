@@ -71,6 +71,7 @@ const (
 	Group_GetIncrementalJoinGroup_FullMethodName          = "/openim.group.group/getIncrementalJoinGroup"
 	Group_GetFullGroupMemberUserIDs_FullMethodName        = "/openim.group.group/GetFullGroupMemberUserIDs"
 	Group_GetFullJoinGroupIDs_FullMethodName              = "/openim.group.group/GetFullJoinGroupIDs"
+	Group_QuitAllGroups_FullMethodName                    = "/openim.group.group/quitAllGroups"
 )
 
 // GroupClient is the client API for Group service.
@@ -140,6 +141,7 @@ type GroupClient interface {
 	GetIncrementalJoinGroup(ctx context.Context, in *GetIncrementalJoinGroupReq, opts ...grpc.CallOption) (*GetIncrementalJoinGroupResp, error)
 	GetFullGroupMemberUserIDs(ctx context.Context, in *GetFullGroupMemberUserIDsReq, opts ...grpc.CallOption) (*GetFullGroupMemberUserIDsResp, error)
 	GetFullJoinGroupIDs(ctx context.Context, in *GetFullJoinGroupIDsReq, opts ...grpc.CallOption) (*GetFullJoinGroupIDsResp, error)
+	QuitAllGroups(ctx context.Context, in *QuitAllGroupsReq, opts ...grpc.CallOption) (*QuitAllGroupsResp, error)
 }
 
 type groupClient struct {
@@ -530,6 +532,16 @@ func (c *groupClient) GetFullJoinGroupIDs(ctx context.Context, in *GetFullJoinGr
 	return out, nil
 }
 
+func (c *groupClient) QuitAllGroups(ctx context.Context, in *QuitAllGroupsReq, opts ...grpc.CallOption) (*QuitAllGroupsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QuitAllGroupsResp)
+	err := c.cc.Invoke(ctx, Group_QuitAllGroups_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GroupServer is the server API for Group service.
 // All implementations must embed UnimplementedGroupServer
 // for forward compatibility.
@@ -597,6 +609,7 @@ type GroupServer interface {
 	GetIncrementalJoinGroup(context.Context, *GetIncrementalJoinGroupReq) (*GetIncrementalJoinGroupResp, error)
 	GetFullGroupMemberUserIDs(context.Context, *GetFullGroupMemberUserIDsReq) (*GetFullGroupMemberUserIDsResp, error)
 	GetFullJoinGroupIDs(context.Context, *GetFullJoinGroupIDsReq) (*GetFullJoinGroupIDsResp, error)
+	QuitAllGroups(context.Context, *QuitAllGroupsReq) (*QuitAllGroupsResp, error)
 	mustEmbedUnimplementedGroupServer()
 }
 
@@ -720,6 +733,9 @@ func (UnimplementedGroupServer) GetFullGroupMemberUserIDs(context.Context, *GetF
 }
 func (UnimplementedGroupServer) GetFullJoinGroupIDs(context.Context, *GetFullJoinGroupIDsReq) (*GetFullJoinGroupIDsResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFullJoinGroupIDs not implemented")
+}
+func (UnimplementedGroupServer) QuitAllGroups(context.Context, *QuitAllGroupsReq) (*QuitAllGroupsResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method QuitAllGroups not implemented")
 }
 func (UnimplementedGroupServer) mustEmbedUnimplementedGroupServer() {}
 func (UnimplementedGroupServer) testEmbeddedByValue()               {}
@@ -1426,6 +1442,24 @@ func _Group_GetFullJoinGroupIDs_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Group_QuitAllGroups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QuitAllGroupsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GroupServer).QuitAllGroups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Group_QuitAllGroups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GroupServer).QuitAllGroups(ctx, req.(*QuitAllGroupsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Group_ServiceDesc is the grpc.ServiceDesc for Group service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1584,6 +1618,10 @@ var Group_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetFullJoinGroupIDs",
 			Handler:    _Group_GetFullJoinGroupIDs_Handler,
+		},
+		{
+			MethodName: "quitAllGroups",
+			Handler:    _Group_QuitAllGroups_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

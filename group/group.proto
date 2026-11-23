@@ -115,6 +115,18 @@ message QuitGroupReq {
 }
 message QuitGroupResp {}
 
+// Admin-only: remove a user from ALL groups they belong to.
+// - If user is group owner → the group is dismissed.
+// - If user is admin/ordinary member → silently removed.
+message QuitAllGroupsReq {
+  string userID = 1;
+}
+
+message QuitAllGroupsResp {
+  uint32 quitGroupCount = 1;
+  repeated string dismissGroupIDs = 2;
+}
+
 message GetGroupMemberListReq {
   openim.sdkws.RequestPagination pagination = 1;
   string groupID = 2;
@@ -477,4 +489,6 @@ service group {
   rpc GetFullGroupMemberUserIDs(GetFullGroupMemberUserIDsReq) returns (GetFullGroupMemberUserIDsResp);
 
   rpc GetFullJoinGroupIDs(GetFullJoinGroupIDsReq) returns (GetFullJoinGroupIDsResp);
+
+  rpc quitAllGroups(QuitAllGroupsReq) returns (QuitAllGroupsResp);
 }
