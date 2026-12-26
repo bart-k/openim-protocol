@@ -46,6 +46,7 @@ const (
 	TargetType_TargetTypeOPS     TargetType = 4 // 运营/后台资源（banner/活动/广告）
 	TargetType_TargetTypeSYS     TargetType = 5 // 系统资源（内部使用）
 	TargetType_TargetTypeREPORT  TargetType = 6 //  举报证据（截图/图片/录屏等）
+	TargetType_TargetTypeSTICKER TargetType = 7 // 用户自定义贴图/表情
 )
 
 // Enum value maps for TargetType.
@@ -58,6 +59,7 @@ var (
 		4: "TargetTypeOPS",
 		5: "TargetTypeSYS",
 		6: "TargetTypeREPORT",
+		7: "TargetTypeSTICKER",
 	}
 	TargetType_value = map[string]int32{
 		"TargetTypeUnknown": 0,
@@ -67,6 +69,7 @@ var (
 		"TargetTypeOPS":     4,
 		"TargetTypeSYS":     5,
 		"TargetTypeREPORT":  6,
+		"TargetTypeSTICKER": 7,
 	}
 )
 
@@ -3342,7 +3345,7 @@ const file_third_third_proto_rawDesc = "" +
 	" \x01(\tR\aversion\"[\n" +
 	"\x0eSearchLogsResp\x123\n" +
 	"\tlogsInfos\x18\x01 \x03(\v2\x15.openim.third.LogInfoR\tlogsInfos\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\rR\x05total*\x99\x01\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total*\xb0\x01\n" +
 	"\n" +
 	"TargetType\x12\x15\n" +
 	"\x11TargetTypeUnknown\x10\x00\x12\x10\n" +
@@ -3351,7 +3354,8 @@ const file_third_third_proto_rawDesc = "" +
 	"\x0eTargetTypeUSER\x10\x03\x12\x11\n" +
 	"\rTargetTypeOPS\x10\x04\x12\x11\n" +
 	"\rTargetTypeSYS\x10\x05\x12\x14\n" +
-	"\x10TargetTypeREPORT\x10\x06*Z\n" +
+	"\x10TargetTypeREPORT\x10\x06\x12\x15\n" +
+	"\x11TargetTypeSTICKER\x10\a*Z\n" +
 	"\rIMSessionType\x12\x18\n" +
 	"\x14IMSessionTypeUnknown\x10\x00\x12\x17\n" +
 	"\x13IMSessionTypeSingle\x10\x01\x12\x16\n" +

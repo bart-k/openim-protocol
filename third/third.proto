@@ -180,6 +180,7 @@ enum  TargetType {
   TargetTypeOPS  = 4; // 运营/后台资源（banner/活动/广告）
   TargetTypeSYS  = 5; // 系统资源（内部使用）
   TargetTypeREPORT = 6; //  举报证据（截图/图片/录屏等）
+  TargetTypeSTICKER = 7; // 用户自定义贴图/表情
 }
 
 enum IMSessionType {
